@@ -8,7 +8,9 @@ A responsive social gaming dashboard built with HTML, CSS and JavaScript.
 - Responsive desktop and mobile navigation
 - Playable Tic Tac Toe with computer and local two-player modes
 - Playable Rock Paper Scissors with computer and local two-player modes
-- Single-player Anime Quiz and Memory Match games
+- Randomized single-player Anime Quiz with 100 questions across 20 anime
+- Anime character thumbnails, difficulty modes, and 10-question rounds
+- Single-player Memory Match game
 - Persistent game and victory statistics
 - Dark mode, notifications, game rooms, and toast feedback
 

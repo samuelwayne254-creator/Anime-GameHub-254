@@ -1362,6 +1362,29 @@ body {
     font-size: 11px;
 }
 
+.quiz-character {
+    width: 92px;
+    height: 92px;
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 13px;
+    border: 2px solid rgba(155,92,255,0.45);
+    border-radius: 50%;
+    color: var(--purple-light);
+    background: radial-gradient(circle at 30% 25%, #6d4bcc, #202040);
+    font-size: 38px;
+}
+
+.quiz-character img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .quiz-question {
     margin: 0 0 18px;
     font-size: 17px;

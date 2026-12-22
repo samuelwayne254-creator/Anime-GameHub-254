@@ -139,8 +139,8 @@ const gameDefinitions = {
     },
     "anime-quiz": {
         title: "Anime Quiz",
-        modes: [["single", "Single Player"]],
-        defaultMode: "single"
+        modes: [["mixed", "Mixed"], ["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]],
+        defaultMode: "mixed"
     },
     "memory-match": {
         title: "Memory Match",
@@ -339,24 +339,37 @@ function rpsWinner(first, second) {
     return activeMode === "computer" ? "Computer wins!" : "Player 2 wins!";
 }
 
-const quizQuestions = [
-    { question: "Which anime features a hero named Naruto Uzumaki?", answers: ["Naruto", "Bleach", "One Piece", "Death Note"], correct: 0 },
-    { question: "What is the name of the giant robot in Neon Genesis Evangelion?", answers: ["Gundam", "Eva Unit-01", "Luffy", "Titan"], correct: 1 },
-    { question: "Which character is known as the 'Pirate King' in One Piece?", answers: ["Zoro", "Sanji", "Luffy", "Nami"], correct: 2 },
-    { question: "In Attack on Titan, what is Eren's last name?", answers: ["Yeager", "Ackerman", "Arlert", "Reiss"], correct: 0 },
-    { question: "Which anime follows a high school notebook that can kill?", answers: ["Tokyo Ghoul", "Death Note", "Demon Slayer", "Jujutsu Kaisen"], correct: 1 }
-];
+const quizQuestions = window.togetherPlayQuizQuestions || [];
+const characterImages = window.togetherPlayCharacterImages || {};
+
+function shuffle(items) {
+    return [...items].sort(() => Math.random() - 0.5);
+}
 
 function startAnimeQuiz() {
-    gameState = { index: 0, score: 0, answered: false };
+    const pool = activeMode === "mixed"
+        ? quizQuestions
+        : quizQuestions.filter((item) => item.difficulty === activeMode);
+    const roundSize = Math.min(10, pool.length);
+    gameState = {
+        index: 0,
+        score: 0,
+        answered: false,
+        questions: shuffle(pool).slice(0, roundSize)
+    };
     renderQuizQuestion();
 }
 
 function renderQuizQuestion() {
-    const item = quizQuestions[gameState.index];
+    const item = gameState.questions[gameState.index];
+    const characterImage = characterImages[item.character];
     gameStatus.textContent = `Score: ${gameState.score}`;
     gamePlayArea.innerHTML = `
-        <p class="quiz-progress">Question ${gameState.index + 1} of ${quizQuestions.length}</p>
+        <div class="quiz-character">
+            <i class="fa-solid fa-user-ninja"></i>
+            ${characterImage ? `<img src="${characterImage}" alt="${item.category} character" loading="lazy" onerror="this.remove()">` : ""}
+        </div>
+        <p class="quiz-progress">Question ${gameState.index + 1} of ${gameState.questions.length} · ${item.category} · ${item.difficulty}</p>
         <h3 class="quiz-question">${item.question}</h3>
         <div class="quiz-answers">${item.answers.map((answer, index) =>
             `<button class="quiz-answer" type="button" data-answer="${index}">${answer}</button>`
@@ -370,7 +383,7 @@ function answerQuiz(button) {
     if (gameState.answered) return;
     gameState.answered = true;
     const selected = Number(button.dataset.answer);
-    const correct = quizQuestions[gameState.index].correct;
+    const correct = gameState.questions[gameState.index].correct;
     gamePlayArea.querySelectorAll(".quiz-answer").forEach((answer) => {
         answer.disabled = true;
         if (Number(answer.dataset.answer) === correct) answer.classList.add("correct");
@@ -381,11 +394,11 @@ function answerQuiz(button) {
     setTimeout(() => {
         gameState.index++;
         gameState.answered = false;
-        if (gameState.index < quizQuestions.length) renderQuizQuestion();
+        if (gameState.index < gameState.questions.length) renderQuizQuestion();
         else {
-            const won = gameState.score >= 3;
-            gameStatus.textContent = `Quiz complete — ${gameState.score}/${quizQuestions.length} correct`;
-            gamePlayArea.innerHTML = `<div class="room-placeholder active"><i class="fa-solid fa-trophy"></i><h3>${won ? "Great work!" : "Keep training!"}</h3><p>Your final score is ${gameState.score}/${quizQuestions.length}.</p></div>`;
+            const won = gameState.score >= Math.ceil(gameState.questions.length * 0.6);
+            gameStatus.textContent = `Quiz complete — ${gameState.score}/${gameState.questions.length} correct`;
+            gamePlayArea.innerHTML = `<div class="room-placeholder active"><i class="fa-solid fa-trophy"></i><h3>${won ? "Great work!" : "Keep training!"}</h3><p>Your final score is ${gameState.score}/${gameState.questions.length}.</p></div>`;
             updateStats(won);
         }
     }, 850);
